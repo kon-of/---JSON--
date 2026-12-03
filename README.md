@@ -1,4 +1,4 @@
-https://kon-of.github.io/---JSON--/
+ https://kon-of.github.io/ISS.Forms/
 # Как работать в репозитории
 
 Инструкция для GitHub Desktop
