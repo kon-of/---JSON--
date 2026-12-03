@@ -1,5 +1,7 @@
 from pydantic import BaseModel, model_validator
 from typing import List, Optional, Literal
+
+#список разрешённых типов полей
 FielType = Literal[ 
     "text", "number", "select", "email", "date", "password", 
     "checkbox", "image", "table", "repeater", "section"] #select выпадающий список, checkbox флажок, repeater блок с повторяющиемся строками
@@ -46,4 +48,24 @@ class FormField(BaseModel):
         #у выпадающего списка обязан быть список вариантов
         if self.type == "select" and not self.options:
             raise ValueError(f"Поле '{self.id}' типа select обязано содержать options")
+        return self
+#Главный корневой класс, описывающий JSON-схему
+class FormSchema(BaseModel):
+    title: str
+    fields: List[FormField]
+
+    @model_validator(mode='after')
+    def check_unique_ids(self):
+        seen_ids = set() #множество для хранения встреченных id
+
+        #Вспомогательная рекурсивная функция
+        def collect_ids(fields_list: List[FormField]):
+            for f in fields_list:
+                if f.id in seen_ids:
+                    raise ValueError(f"Дублирующийся id поля: '{f.id}'")
+                seen_ids.add(f.id)
+                #если внутри секции есть вложенные поля сразу идет их проверка
+                if f.fields:
+                    collect_ids(f.fields)
+        collect_ids(self.fields)
         return self
