@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Визуализатор форм</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+    <header class="topdar">
+        <div class="topbar-title">Визуализатор форм (MVP)</div>
+        <div class="topbar-actions">
+            <button type="button" class="btn" id="btnLoadSchema"> Загрузить схему (.json)</button>
+            <input type="file" id="inputSchemaFile" accept="/json" hidden>
+
+            <button type="button" class="btn" id="btnLoadAnswers"> Открыть ответы (.json)</button>
+            <input type="file" id="inputAnswersFile" accept=".json" hidden>
+
+            <a href="builder.html" class="btn btn-outline"> Перейти в конструктор</a>
+        </div>
+       </header>
+       <main class="workspace">
+        <section class="panel editor-panel">
+            <div class="panel-header">
+                <span>JSON-контракт</span>
+                <button type="button" class="btn btn-sm" id="btnDownloadSchema"> Скачать схему</button>
+            </div>
+            <textarea id="schemaEditor" spellcheck="false"></textarea>
+            <div id="schemaError" class="error-banner"></div>
+        </section>
+    </main>
