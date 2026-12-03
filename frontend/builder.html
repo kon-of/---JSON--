@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <title>Конструктор форм</title>
+  <link rel="stylesheet" href="css/builder.css" />
+</head>
+<body>
+  <div class="builder">
+    <aside class="col-left">
+      <div class="toolbar">
+        <button id="btn-add">Добавить поле</button>
+        <button id="btn-del">Удалить</button>
+        <button id="btn-up">Вверх</button>
+        <button id="btn-down">Вниз</button>
+      </div>
+      <ul id="field-list"></ul>
+      <div class="toolbar">
+        <button id="btn-save">Скачать схему</button>
+        <button id="btn-load">Загрузить схему</button>
+      </div>
+    </aside>
+    <section id="props" class="col-mid"></section>
+    <section id="preview" class="col-right"></section>
+  </div>
+
+  <script src="js/registry.js"></script>
+  <script src="js/validation.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/builder.js"></script>
+</body>
+</html>
