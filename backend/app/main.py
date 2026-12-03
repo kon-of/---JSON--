@@ -46,3 +46,17 @@ def get_schema(schema_id: str):
     if not file_path.exists():
         raise HTTPException(status_code=404, detail="Схема не найдена")
     return json.loads(file_path.read_text(encoding="utf-8"))
+
+#3 эндпоинт для сохранения заполнения пользователем ответов
+@app.post("/api/schemas/{schema_id}/submit")
+def submit_form(schema_id: str, answers: dict):
+    if not (SCHEMAS_DIR / f"{schema_id}.json").exists():
+        raise HTTPException(status_code=404, detail="Схема не найдена")
+
+    submission_id = str(uuid.uuid4())[:8]
+    payload = {"schema_id": schema_id, "answers": answers}
+    file_path = SUBMISSIONS_DIR /  f"{schema_id}.json"
+
+    with open(file_path, "w", encoding="utf-8") as f:
+        json.dump(payload, f, ensure_ascii=False, indent=2)
+    return{"submission_id": submission_id, "data": payload}
