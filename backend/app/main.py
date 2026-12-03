@@ -36,3 +36,13 @@ def create_schema(schema: FormSchema):
         f.write(schema.model_dump_json(indent=2))
 
     return {"schema_id": schema_id, "message": "Схема успешно сохранена"}
+
+#2 эндпоинт для получения схемы фронтендом 
+@app.get("/api/schemas/{schema_id}")
+def get_schema(schema_id: str):
+    file_path = SCHEMAS_DIR / f"{schema_id}.json"
+
+    #если файл с таким айди нет, то ошибка 404
+    if not file_path.exists():
+        raise HTTPException(status_code=404, detail="Схема не найдена")
+    return json.loads(file_path.read_text(encoding="utf-8"))
