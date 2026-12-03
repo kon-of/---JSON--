@@ -1,1 +1,24 @@
-{"fhfhfhfh": "hahaha"}
+[
+    {
+        "title": "текст",
+        "fields": [ 
+            {
+                "id": "user_name",
+                "type": "text",
+                "label": "Ваше имя",
+                "required": true,
+                "width": 50,
+                "order": 1
+            },
+            {
+                "id": "user_name",
+                "type": "select",
+                "label": "Роль в команде",
+                "required": true,
+                "width": 50,
+                "order": 2,
+                "options": ["Fronted", "Backend", "Designer", "Teamlead"]
+            }
+        ]
+    }
+]
