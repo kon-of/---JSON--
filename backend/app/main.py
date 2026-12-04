@@ -1,67 +1,97 @@
-import json
-import uuid
-from pathlib import Path
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from app.models import FormSchema
 from app.database import(
     init_db, save_submission_to_db, get_submissions_form_db, get_all_submissions_by_schema,)
 
-#создание экземпляра веб-приложения фастапи
+from app import storage
+from app.clone_style import StyleCloneError, clone_style
+from app.models import FormSchema, Submission
+from app.validation import validate_answers
+
+# создание экземпляра веб-приложения FastAPI
 app = FastAPI(title="Form Visualizer API")
 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
-    allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-#пути к папкам, где будут храниться JSON-файлы схем и ответов
-SCHEMAS_DIR = Path("data/schemas")
-SUBMISSIONS_DIR = Path("data/sumbissions")
 
-#автоматическое создание папок на диске
-SCHEMAS_DIR.mkdir(parents=True, exist_ok=True)
-SUBMISSIONS_DIR.mkdir(parents=True, exist_ok=True)
+def _get_schema_or_404(schema_id: str) -> FormSchema:
+    data = storage.load_schema(schema_id)
+    if data is None:
+        raise HTTPException(status_code=404, detail="Схема не найдена")
+    return FormSchema.model_validate(data)
 
-#эндпоинт для загрузки и проверки схем
-@app.post("api/schemas")
+
+def _dump(schema: FormSchema, schema_id: str, created_at=None) -> dict:
+    data = schema.model_dump(exclude_none=True, by_alias=True)
+    data["id"] = schema_id
+    data["createdAt"] = created_at or storage.now()
+    data["updatedAt"] = storage.now()
+    return data
+
+
+@app.get("/api/health")
+def health():
+    return {"status": "ok"}
+
+
+# клонирование стиля сайта по ссылке («Хамелеон»)
+@app.get("/api/clone-style")
+def clone_site_style(url: str):
+    try:
+        return clone_style(url)
+    except StyleCloneError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+
+# 1. список сохранённых форм
+@app.get("/api/schemas")
+def list_schemas():
+    return storage.list_schemas()
+
+
+# 2. сохранение новой схемы. Pydantic уже проверил JSON; при ошибке вернётся 422
+@app.post("/api/schemas", status_code=201)
 def create_schema(schema: FormSchema):
-    #уже проверенный json-схемы, но если есть ошибка вернётся код 422.
-    #генерация id из 8 символов
-    schema_id = str(uuid.uuid4())[:8]
-    file_path = SCHEMAS_DIR / f"{schema_id}.json"
-
-    with open(file_path, "w", encoding="utf-8") as f:
-        f.write(schema.model_dump_json(indent=2))
-
+    schema_id = storage.new_id()
+    storage.save_schema(schema_id, _dump(schema, schema_id))
     return {"schema_id": schema_id, "message": "Схема успешно сохранена"}
 
-#2 эндпоинт для получения схемы фронтендом 
+
+# 3. обновление существующей схемы
+@app.put("/api/schemas/{schema_id}")
+def update_schema(schema_id: str, schema: FormSchema):
+    old = storage.load_schema(schema_id)
+    if old is None:
+        raise HTTPException(status_code=404, detail="Схема не найдена")
+    storage.save_schema(schema_id, _dump(schema, schema_id, old.get("createdAt")))
+    return {"schema_id": schema_id, "message": "Схема обновлена"}
+
+
+# 4. получение схемы фронтендом
 @app.get("/api/schemas/{schema_id}")
 def get_schema(schema_id: str):
-    file_path = SCHEMAS_DIR / f"{schema_id}.json"
-
-    #если файл с таким айди нет, то ошибка 404
-    if not file_path.exists():
+    data = storage.load_schema(schema_id)
+    if data is None:
         raise HTTPException(status_code=404, detail="Схема не найдена")
-    return json.loads(file_path.read_text(encoding="utf-8"))
+    return data
 
-#3 эндпоинт для сохранения заполнения пользователем ответов
-@app.post("/api/schemas/{schema_id}/submit")
-def submit_form(schema_id: str, answers: dict):
-    if not (SCHEMAS_DIR / f"{schema_id}.json").exists():
-        raise HTTPException(status_code=404, detail="Схема не найдена")
 
-    submission_id = str(uuid.uuid4())[:8]
-    payload = {"schema_id": schema_id, "answers": answers}
-    file_path = SUBMISSIONS_DIR /  f"{schema_id}.json"
+# 5. отправка ответов: сервер повторно проверяет их по тем же правилам, что и фронтенд
+@app.post("/api/schemas/{schema_id}/submit", status_code=201)
+def submit_form(schema_id: str, submission: Submission):
+    schema = _get_schema_or_404(schema_id)
+    errors, clean = validate_answers(schema, submission.answers)
+    if errors:
+        raise HTTPException(status_code=422, detail={"message": "Ответы не прошли проверку", "errors": errors})
+    payload = storage.save_submission(schema_id, clean)
+    return {"submission_id": payload["id"], "data": payload}
 
-    with open(file_path, "w", encoding="utf-8") as f:
-        json.dump(payload, f, ensure_ascii=False, indent=2)
-    return{"submission_id": submission_id, "data": payload}
 
 init_db()
 
