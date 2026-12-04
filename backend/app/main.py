@@ -4,6 +4,8 @@ from pathlib import Path
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from app.models import FormSchema
+from app.database import(
+    init_db, save_submission_to_db, get_submissions_form_db, get_all_submissions_by_schema,)
 
 #создание экземпляра веб-приложения фастапи
 app = FastAPI(title="Form Visualizer API")
@@ -69,3 +71,25 @@ def get_submission(submission_id: str):
     if not file_path.exists():
         raise HTTPException(status_code=404, detail="Ответы не найдены")
     return json.loads(file_path.read_text(encoding="utf-8"))
+
+init_db()
+
+@app.post("/api/schemas/{schema_id}/submit")
+def submit_form(schema_id: str, answer: dict):
+    result = save_submission_to_db(schema_id, answers)
+    return {
+        "message": "Ответы успешно сохранены в базу данных",
+        "submission_id": result["submission_id"],
+        "data": result
+    }
+
+@app.get("/api/submissions/{submission_id}")
+def get_submission(submission_id: str):
+    record = get_submissions_form_db(submission_id)
+    if not record:
+        raise HTTPException(status_code=404, detail="Заявка с таким кодом не найдена")
+    return record
+
+@app.get("/api/schemas/{schema_id}/submissions")
+def list_schema_submissions(schema_id: str):
+    return get_all_submissions_by_schema(schema_id)

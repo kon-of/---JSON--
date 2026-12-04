@@ -13,7 +13,7 @@ def init_db():
     with sqlite3.connect(DB_PATH) as conn:
         conn.execute("""
             CREATE TABLE IF NOT EXISTS submissions (
-                submission_id TEXT PRIMARY KET,
+                submission_id TEXT PRIMARY KEY,
                 schema_id TEXT NOT NULL,
                 answers_json TEXT NOT NULL,
                 created_at TEXT NOT NULL
