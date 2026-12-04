@@ -63,19 +63,10 @@ def submit_form(schema_id: str, answers: dict):
         json.dump(payload, f, ensure_ascii=False, indent=2)
     return{"submission_id": submission_id, "data": payload}
 
-#4 эндпоинт для повторного открытия ранее заполненной формы
-@app.get("/api/sibmission/{submission_id}")
-def get_submission(submission_id: str):
-    file_path = SUBMISSIONS_DIR / f"{submission_id}.json"
-
-    if not file_path.exists():
-        raise HTTPException(status_code=404, detail="Ответы не найдены")
-    return json.loads(file_path.read_text(encoding="utf-8"))
-
 init_db()
 
 @app.post("/api/schemas/{schema_id}/submit")
-def submit_form(schema_id: str, answer: dict):
+def submit_form(schema_id: str, answers: dict):
     result = save_submission_to_db(schema_id, answers)
     return {
         "message": "Ответы успешно сохранены в базу данных",
