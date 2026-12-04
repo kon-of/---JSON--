@@ -57,7 +57,7 @@ def get_all_submissions_by_schema(schema_id: str) -> list[dict]:
     """Возвращает список всех сохранённых ответов по конкретной форме"""
     with sqlite3.connect(DB_PATH) as conn:
         cursor = conn.execute(
-             "SELECT submission_id, schema_id, answers, created_at FROM submissions WHERE submission_id = ? ORDER BY created_at DESC",
+             "SELECT submission_id, schema_id, answers_json, created_at FROM submissions WHERE submission_id = ? ORDER BY created_at DESC",
              (schema_id,)
         )
         rows = cursor.fetchall()
