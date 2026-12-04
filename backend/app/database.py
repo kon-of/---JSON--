@@ -69,5 +69,3 @@ def get_all_submissions_by_schema(schema_id: str) -> list[dict]:
             }
             for r in rows
         ]
-
-        
