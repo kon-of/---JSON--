@@ -1,5 +1,8 @@
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from app.models import FormSchema
+from app.database import(
+    init_db, save_submission_to_db, get_submissions_form_db, get_all_submissions_by_schema,)
 
 from app import storage
 from app.clone_style import StyleCloneError, clone_style
@@ -90,17 +93,24 @@ def submit_form(schema_id: str, submission: Submission):
     return {"submission_id": payload["id"], "data": payload}
 
 
-# 6. все ответы на форму
-@app.get("/api/schemas/{schema_id}/submissions")
-def list_submissions(schema_id: str):
-    _get_schema_or_404(schema_id)
-    return sorted(storage.submissions_for(schema_id), key=lambda s: s.get("createdAt", ""))
+init_db()
 
+@app.post("/api/schemas/{schema_id}/submit")
+def submit_form(schema_id: str, answers: dict):
+    result = save_submission_to_db(schema_id, answers)
+    return {
+        "message": "Ответы успешно сохранены в базу данных",
+        "submission_id": result["submission_id"],
+        "data": result
+    }
 
-# 7. повторное открытие ранее заполненной формы
 @app.get("/api/submissions/{submission_id}")
 def get_submission(submission_id: str):
-    data = storage.load_submission(submission_id)
-    if data is None:
-        raise HTTPException(status_code=404, detail="Ответы не найдены")
-    return data
+    record = get_submissions_form_db(submission_id)
+    if not record:
+        raise HTTPException(status_code=404, detail="Заявка с таким кодом не найдена")
+    return record
+
+@app.get("/api/schemas/{schema_id}/submissions")
+def list_schema_submissions(schema_id: str):
+    return get_all_submissions_by_schema(schema_id)
