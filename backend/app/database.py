@@ -27,7 +27,7 @@ def save_submission_to_db(schema_id: str, answers: dict) -> dict:
     answers_str = json.dumps(answers, ensure_ascii=False)
     with sqlite3.connect(DB_PATH) as conn:
         conn.execute(
-            "INSERT INTO submissions (submission_id, schema_id, answers_json, created_at)"
+            "INSERT INTO submissions (submission_id, schema_id, answers_json, created_at) VALUES (?, ?, ?, ?)"
         )
     return {
         "submission_id": submission_id,
@@ -36,11 +36,11 @@ def save_submission_to_db(schema_id: str, answers: dict) -> dict:
         "created_at": created_at
     }
 
-def get_submissions_from_db(submission_id: str) -> dict | None:
+def get_submission_from_db(submission_id: str) -> dict | None:
     """Находит сохранённые ответы в базе данных по уникальному коду заявки"""
     with sqlite3.connect(DB_PATH) as conn:
         cursor = conn.execute(
-            "SELECT submission_id, schema_id, answers, created_at FROM submissions WHERE submission_id = ?",
+            "SELECT submission_id, schema_id, answers_json, created_at FROM submissions WHERE submission_id = ?",
             (submission_id.upper(),)
         )
         row = cursor.fetchone()
