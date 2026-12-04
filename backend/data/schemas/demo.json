@@ -1,24 +1,120 @@
-[
+{
+  "version": 1,
+  "title": "Заявка на доступ к системе",
+  "description": "Пример формы: попробуйте выбрать роль «Другое».",
+  "settings": {
+    "submitLabel": "Отправить",
+    "disableSubmitUntilValid": true
+  },
+  "fields": [
     {
-        "title": "текст",
-        "fields": [ 
-            {
-                "id": "user_name",
-                "type": "text",
-                "label": "Ваше имя",
-                "required": true,
-                "width": 50,
-                "order": 1
-            },
-            {
-                "id": "user_name",
-                "type": "select",
-                "label": "Роль в команде",
-                "required": true,
-                "width": 50,
-                "order": 2,
-                "options": ["Fronted", "Backend", "Designer", "Teamlead"]
-            }
-        ]
+      "id": "fullName",
+      "type": "text",
+      "label": "ФИО",
+      "placeholder": "Иванов Иван Иванович",
+      "required": true,
+      "width": 50,
+      "size": "md",
+      "order": 1,
+      "rules": {
+        "minLength": 3,
+        "maxLength": 80,
+        "contentType": "any"
+      }
+    },
+    {
+      "id": "email",
+      "type": "email",
+      "label": "Рабочая почта",
+      "placeholder": "user@company.ru",
+      "required": true,
+      "width": 50,
+      "size": "md",
+      "order": 2
+    },
+    {
+      "id": "role",
+      "type": "select",
+      "label": "Роль",
+      "required": true,
+      "width": 50,
+      "size": "md",
+      "order": 3,
+      "options": [
+        "Аналитик",
+        "Разработчик",
+        "Администратор",
+        "Другое"
+      ]
+    },
+    {
+      "id": "roleOther",
+      "type": "text",
+      "label": "Укажите роль",
+      "required": false,
+      "width": 50,
+      "size": "md",
+      "order": 4,
+      "conditions": [
+        {
+          "field": "role",
+          "operator": "equals",
+          "value": "Другое",
+          "action": "show"
+        },
+        {
+          "field": "role",
+          "operator": "equals",
+          "value": "Другое",
+          "action": "require"
+        }
+      ]
+    },
+    {
+      "id": "experience",
+      "type": "number",
+      "label": "Стаж, лет",
+      "required": false,
+      "width": 33,
+      "size": "md",
+      "order": 5,
+      "rules": {
+        "min": 0,
+        "max": 50
+      }
+    },
+    {
+      "id": "startDate",
+      "type": "date",
+      "label": "Дата начала",
+      "required": false,
+      "width": 33,
+      "size": "md",
+      "order": 6
+    },
+    {
+      "id": "pin",
+      "type": "password",
+      "label": "PIN-код",
+      "required": false,
+      "width": 33,
+      "size": "md",
+      "order": 7,
+      "rules": {
+        "minLength": 4,
+        "maxLength": 6,
+        "contentType": "digits"
+      }
+    },
+    {
+      "id": "agree",
+      "type": "checkbox",
+      "label": "Согласен(на) на обработку данных",
+      "required": true,
+      "width": 100,
+      "size": "md",
+      "order": 8
     }
-]
+  ],
+  "id": "demo"
+}

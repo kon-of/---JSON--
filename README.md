@@ -1,4 +1,36 @@
  https://kon-of.github.io/ISS.Forms/
+
+# ISANDS Forms — конструктор и визуализатор форм
+
+* `frontend/` — React + Vite. Разделы: конструктор `#/` (перетаскивание через dnd kit, предпросмотр, JSON и журнал изменений), шаблоны `#/templates`, мои формы `#/history`, страница заполнения `#/form/<id>`.
+  Оформление: стили сайта (по умолчанию чёрно-белый), светлая/тёмная тема, стиль формы и копирование стиля сайта по ссылке.
+  Предпросмотр на экранах «Мобильный» (375 px), «Планшет» (768 px) и «Десктоп».
+  Режим «Код»: экспорт формы в React Hook Form + Zod, Formik + Yup, Vue 3 + VeeValidate (Zod 3) и JSON Schema (draft 2020-12) — генератор в `frontend/src/lib/codegen.js`.
+  Логотип — файл `frontend/public/isands-logo.png`.
+* `figma-plugin/` — плагин Figma: выделенный фрейм с инпутами → стартовая JSON-схема, кнопка «Открыть в конструкторе». Установка: [`figma-plugin/README.md`](figma-plugin/README.md).
+* `backend/` — FastAPI: хранит формы и ответы в JSON-файлах, проверяет ответы по тем же правилам, что и фронтенд.
+* Формат схемы: [`backend/docs/contract.md`](backend/docs/contract.md).
+
+## Запуск
+
+```bash
+# backend (http://localhost:8000, документация API: /docs)
+cd backend
+python -m venv .venv && .venv\Scripts\activate      # Linux/macOS: source .venv/bin/activate
+pip install -r requirements.txt
+uvicorn app.main:app --reload
+
+# frontend (http://localhost:5173)
+cd frontend
+npm install
+npm run dev
+```
+
+Адрес backend меняется в окне «С сервера» (по умолчанию `http://localhost:8000`, при сборке — переменная `VITE_API_URL`).
+
+Тесты: `npm test` в `frontend/`, `python -m pytest` в `backend/` (нужны `pytest` и `httpx`).
+При пуше в `main` GitHub Actions собирает `frontend/` и публикует `frontend/dist` на GitHub Pages.
+
 # Как работать в репозитории
 
 Инструкция для GitHub Desktop
