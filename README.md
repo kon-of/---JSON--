@@ -1,4 +1,4 @@
- https://kon-of.github.io/ISS.Forms/
+https://kon-of.github.io/ISANDS-Forms/
 
 # ISANDS Forms — конструктор и визуализатор форм
 
