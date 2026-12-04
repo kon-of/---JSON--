@@ -36,7 +36,7 @@ def save_submission_to_db(schema_id: str, answers: dict) -> dict:
         "created_at": created_at
     }
 
-def get_submissions_form_db(submission_id: str) -> dict | None:
+def get_submissions_from_db(submission_id: str) -> dict | None:
     """Находит сохранённые ответы в базе данных по уникальному коду заявки"""
     with sqlite3.connect(DB_PATH) as conn:
         cursor = conn.execute(
