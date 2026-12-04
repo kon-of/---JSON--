@@ -1,11 +1,14 @@
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from app.models import FormSchema
-from app.database import(
-    init_db, save_submission_to_db, get_submissions_form_db, get_all_submissions_by_schema,)
 
 from app import storage
 from app.clone_style import StyleCloneError, clone_style
+from app.database import (
+    get_all_submissions_by_schema,
+    get_submissions_form_db,
+    init_db,
+    save_submission_to_db,
+)
 from app.models import FormSchema, Submission
 from app.validation import validate_answers
 
@@ -18,6 +21,9 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# создаём таблицу в базе данных при запуске
+init_db()
 
 
 def _get_schema_or_404(schema_id: str) -> FormSchema:
@@ -88,22 +94,19 @@ def submit_form(schema_id: str, submission: Submission):
     schema = _get_schema_or_404(schema_id)
     errors, clean = validate_answers(schema, submission.answers)
     if errors:
-        raise HTTPException(status_code=422, detail={"message": "Ответы не прошли проверку", "errors": errors})
-    payload = storage.save_submission(schema_id, clean)
-    return {"submission_id": payload["id"], "data": payload}
-
-
-init_db()
-
-@app.post("/api/schemas/{schema_id}/submit")
-def submit_form(schema_id: str, answers: dict):
-    result = save_submission_to_db(schema_id, answers)
+        raise HTTPException(
+            status_code=422,
+            detail={"message": "Ответы не прошли проверку", "errors": errors},
+        )
+    result = save_submission_to_db(schema_id, clean)
     return {
         "message": "Ответы успешно сохранены в базу данных",
         "submission_id": result["submission_id"],
-        "data": result
+        "data": result,
     }
 
+
+# 6. получение сохранённых ответов по коду заявки
 @app.get("/api/submissions/{submission_id}")
 def get_submission(submission_id: str):
     record = get_submissions_form_db(submission_id)
@@ -111,6 +114,8 @@ def get_submission(submission_id: str):
         raise HTTPException(status_code=404, detail="Заявка с таким кодом не найдена")
     return record
 
+
+# 7. все ответы по одной форме
 @app.get("/api/schemas/{schema_id}/submissions")
 def list_schema_submissions(schema_id: str):
     return get_all_submissions_by_schema(schema_id)
