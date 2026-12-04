@@ -2,7 +2,8 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from app.models import FormSchema
 from app.database import(
-    init_db, save_submission_to_db, get_submissions_form_db, get_all_submissions_by_schema,)
+    init_db, save_submission_to_db, get_submission_from_db, get_all_submissions_by_schema,
+    )
 
 from app import storage
 from app.clone_style import StyleCloneError, clone_style
@@ -82,22 +83,15 @@ def get_schema(schema_id: str):
     return data
 
 
-# 5. отправка ответов: сервер повторно проверяет их по тем же правилам, что и фронтенд
+init_db()
+
 @app.post("/api/schemas/{schema_id}/submit", status_code=201)
 def submit_form(schema_id: str, submission: Submission):
     schema = _get_schema_or_404(schema_id)
     errors, clean = validate_answers(schema, submission.answers)
     if errors:
         raise HTTPException(status_code=422, detail={"message": "Ответы не прошли проверку", "errors": errors})
-    payload = storage.save_submission(schema_id, clean)
-    return {"submission_id": payload["id"], "data": payload}
-
-
-init_db()
-
-@app.post("/api/schemas/{schema_id}/submit")
-def submit_form(schema_id: str, answers: dict):
-    result = save_submission_to_db(schema_id, answers)
+    result = save_submission_to_db(schema_id, clean)
     return {
         "message": "Ответы успешно сохранены в базу данных",
         "submission_id": result["submission_id"],
@@ -106,7 +100,7 @@ def submit_form(schema_id: str, answers: dict):
 
 @app.get("/api/submissions/{submission_id}")
 def get_submission(submission_id: str):
-    record = get_submissions_form_db(submission_id)
+    record = get_submission_from_db(submission_id)
     if not record:
         raise HTTPException(status_code=404, detail="Заявка с таким кодом не найдена")
     return record
