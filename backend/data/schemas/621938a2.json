@@ -1,0 +1,265 @@
+{
+  "id": "621938a2",
+  "version": 1,
+  "title": "Анкета соискателя",
+  "description": "Заполните анкету, и HR свяжется с вами.",
+  "settings": {
+    "submitLabel": "Отправить",
+    "disableSubmitUntilValid": true
+  },
+  "fields": [
+    {
+      "id": "h_personal",
+      "type": "heading",
+      "label": "Личные данные",
+      "required": false,
+      "width": 100,
+      "size": "md",
+      "newLine": false,
+      "order": 1,
+      "rules": {
+        "contentType": "any"
+      },
+      "conditions": []
+    },
+    {
+      "id": "lastName",
+      "type": "text",
+      "label": "Фамилия",
+      "required": true,
+      "width": 33,
+      "size": "md",
+      "newLine": false,
+      "order": 2,
+      "rules": {
+        "contentType": "letters"
+      },
+      "conditions": [
+        {
+          "field": "firstName",
+          "operator": "equals",
+          "value": "",
+          "and": [],
+          "action": "show"
+        }
+      ]
+    },
+    {
+      "id": "firstName",
+      "type": "text",
+      "label": "Имя",
+      "required": true,
+      "width": 33,
+      "size": "md",
+      "newLine": false,
+      "order": 3,
+      "rules": {
+        "contentType": "letters"
+      },
+      "conditions": []
+    },
+    {
+      "id": "birthDate",
+      "type": "date",
+      "label": "Дата рождения",
+      "required": false,
+      "width": 33,
+      "size": "md",
+      "newLine": false,
+      "order": 4,
+      "rules": {
+        "contentType": "any",
+        "minDate": "1940-01-01"
+      },
+      "conditions": []
+    },
+    {
+      "id": "email",
+      "type": "email",
+      "label": "Почта",
+      "required": true,
+      "width": 50,
+      "size": "md",
+      "newLine": false,
+      "order": 5,
+      "rules": {
+        "contentType": "any"
+      },
+      "conditions": []
+    },
+    {
+      "id": "phone",
+      "type": "text",
+      "label": "Телефон",
+      "required": false,
+      "width": 50,
+      "size": "md",
+      "newLine": false,
+      "order": 6,
+      "rules": {
+        "contentType": "any",
+        "pattern": "\\+7\\d{10}",
+        "errorMessage": "Формат: +7XXXXXXXXXX"
+      },
+      "conditions": []
+    },
+    {
+      "id": "photo",
+      "type": "image",
+      "label": "Фото",
+      "required": false,
+      "width": 100,
+      "size": "md",
+      "newLine": false,
+      "order": 7,
+      "rules": {
+        "contentType": "any",
+        "formats": [
+          "png",
+          "jpg"
+        ],
+        "maxSizeMb": 2.0
+      },
+      "conditions": []
+    },
+    {
+      "id": "h_work",
+      "type": "heading",
+      "label": "Опыт и ожидания",
+      "required": false,
+      "width": 100,
+      "size": "md",
+      "newLine": false,
+      "order": 8,
+      "rules": {
+        "contentType": "any"
+      },
+      "conditions": []
+    },
+    {
+      "id": "position",
+      "type": "select",
+      "label": "Желаемая должность",
+      "required": true,
+      "width": 50,
+      "size": "md",
+      "newLine": false,
+      "order": 9,
+      "options": [
+        "Аналитик",
+        "Разработчик",
+        "Тестировщик",
+        "Другое"
+      ],
+      "rules": {
+        "contentType": "any"
+      },
+      "conditions": []
+    },
+    {
+      "id": "about",
+      "type": "textarea",
+      "label": "О себе",
+      "required": false,
+      "width": 100,
+      "size": "md",
+      "newLine": false,
+      "order": 10,
+      "rules": {
+        "maxLength": 1000,
+        "contentType": "any"
+      },
+      "conditions": []
+    },
+    {
+      "id": "positionOther",
+      "type": "text",
+      "label": "Какая должность",
+      "required": false,
+      "width": 50,
+      "size": "md",
+      "newLine": false,
+      "order": 11,
+      "rules": {
+        "contentType": "any"
+      },
+      "conditions": [
+        {
+          "field": "position",
+          "operator": "equals",
+          "value": "Другое",
+          "and": [],
+          "action": "show"
+        },
+        {
+          "field": "position",
+          "operator": "equals",
+          "value": "Другое",
+          "and": [],
+          "action": "require"
+        }
+      ]
+    },
+    {
+      "id": "experience",
+      "type": "number",
+      "label": "Опыт, лет",
+      "required": false,
+      "width": 50,
+      "size": "md",
+      "newLine": false,
+      "order": 12,
+      "rules": {
+        "contentType": "any",
+        "min": 0.0,
+        "max": 60.0
+      },
+      "conditions": []
+    },
+    {
+      "id": "salary",
+      "type": "number",
+      "label": "Ожидаемая зарплата, ₽",
+      "required": false,
+      "width": 50,
+      "size": "md",
+      "newLine": false,
+      "order": 13,
+      "rules": {
+        "contentType": "any",
+        "min": 0.0
+      },
+      "conditions": []
+    },
+    {
+      "id": "heading_1",
+      "type": "heading",
+      "label": "Заголовок раздела",
+      "required": false,
+      "width": 100,
+      "size": "md",
+      "newLine": false,
+      "order": 14,
+      "rules": {
+        "contentType": "any"
+      },
+      "conditions": []
+    },
+    {
+      "id": "paragraph_1",
+      "type": "paragraph",
+      "label": "Поясняющий текст для пользователя.",
+      "required": false,
+      "width": 100,
+      "size": "md",
+      "newLine": false,
+      "order": 15,
+      "rules": {
+        "contentType": "any"
+      },
+      "conditions": []
+    }
+  ],
+  "createdAt": "2026-12-04T06:40:06+00:00",
+  "updatedAt": "2026-12-04T06:40:06+00:00"
+}
