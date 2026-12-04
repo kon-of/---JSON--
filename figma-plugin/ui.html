@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8" />
+<style>
+  :root { color-scheme: light dark; }
+  body { margin: 0; font: 12px/1.45 Inter, system-ui, sans-serif; color: var(--figma-color-text, #111); background: var(--figma-color-bg, #fff); }
+  main { padding: 12px; display: flex; flex-direction: column; gap: 10px; height: 100vh; box-sizing: border-box; }
+  h1 { font-size: 13px; margin: 0; }
+  p { margin: 0; color: var(--figma-color-text-secondary, #666); }
+  .stats { display: flex; flex-wrap: wrap; gap: 4px; }
+  .chip { border: 1px solid var(--figma-color-border, #ddd); border-radius: 999px; padding: 1px 8px; }
+  textarea { flex: 1; width: 100%; box-sizing: border-box; resize: none; font: 11px/1.45 ui-monospace, Menlo, monospace; border: 1px solid var(--figma-color-border, #ddd); border-radius: 6px; padding: 8px; background: var(--figma-color-bg-secondary, #fafafa); color: inherit; }
+  .row { display: flex; gap: 6px; }
+  .row > * { flex: 1; }
+  button { font: inherit; padding: 7px 10px; border-radius: 6px; border: 1px solid var(--figma-color-border, #ccc); background: var(--figma-color-bg, #fff); color: inherit; cursor: pointer; }
+  button.primary { background: var(--figma-color-bg-brand, #0d99ff); color: var(--figma-color-text-onbrand, #fff); border-color: transparent; }
+  input { font: inherit; width: 100%; box-sizing: border-box; padding: 6px 8px; border: 1px solid var(--figma-color-border, #ccc); border-radius: 6px; background: transparent; color: inherit; }
+  .error { color: var(--figma-color-text-danger, #d22); }
+  details summary { cursor: pointer; color: var(--figma-color-text-secondary, #666); }
+</style>
+</head>
+<body>
+<main>
+  <h1>ISANDS Forms — импорт формы</h1>
+  <p id="status">Выделите фрейм с полями формы.</p>
+  <div class="stats" id="stats"></div>
+  <textarea id="json" spellcheck="false" readonly></textarea>
+  <div class="row">
+    <button id="copy">Скопировать JSON</button>
+    <button id="download">Скачать .json</button>
+  </div>
+  <button class="primary" id="open">Открыть в конструкторе</button>
+  <details>
+    <summary>Адрес конструктора</summary>
+    <input id="url" value="https://skorpion4853.github.io/meoow/" />
+  </details>
+</main>
+<script>
+  var schema = null;
+  var $ = function (id) { return document.getElementById(id); };
+  var TYPES = { text: 'текст', textarea: 'многострочный', number: 'число', email: 'почта', password: 'пароль', date: 'дата', select: 'список', checkbox: 'флажок', image: 'изображение', heading: 'заголовок', paragraph: 'текст' };
+
+  try { var saved = localStorage.getItem('isands-url'); if (saved) $('url').value = saved; } catch (e) {}
+
+  window.onmessage = function (e) {
+    var msg = e.data.pluginMessage;
+    if (!msg) return;
+    if (msg.type === 'error') {
+      schema = null;
+      $('status').textContent = msg.text;
+      $('status').className = 'error';
+      $('stats').innerHTML = '';
+      $('json').value = '';
+      return;
+    }
+    schema = msg.schema;
+    $('status').className = '';
+    $('status').textContent = 'Фрейм «' + msg.frame + '»: найдено элементов — ' + schema.fields.length + '.';
+    var counts = {};
+    schema.fields.forEach(function (f) { counts[f.type] = (counts[f.type] || 0) + 1; });
+    $('stats').innerHTML = Object.keys(counts).map(function (k) { return '<span class="chip">' + (TYPES[k] || k) + ': ' + counts[k] + '</span>'; }).join('');
+    $('json').value = JSON.stringify(schema, null, 2);
+  };
+
+  // буфер обмена в iframe плагина: через выделение текста
+  $('copy').onclick = function () {
+    if (!schema) return;
+    var ta = $('json');
+    ta.removeAttribute('readonly'); ta.select(); document.execCommand('copy'); ta.setAttribute('readonly', ''); ta.setSelectionRange(0, 0);
+    parent.postMessage({ pluginMessage: { type: 'notify', text: 'JSON скопирован' } }, '*');
+  };
+
+  $('download').onclick = function () {
+    if (!schema) return;
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(schema, null, 2)], { type: 'application/json' }));
+    a.download = 'figma-form.json';
+    a.click();
+  };
+
+  // данные передаются в адресе (#/import/...), на сервер ничего не уходит
+  $('open').onclick = function () {
+    if (!schema) return;
+    var url = $('url').value.trim().replace(/#.*$/, '');
+    try { localStorage.setItem('isands-url', url); } catch (e) {}
+    var bytes = new TextEncoder().encode(JSON.stringify(schema));
+    var bin = '';
+    bytes.forEach(function (b) { bin += String.fromCharCode(b); });
+    var data = btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+    parent.postMessage({ pluginMessage: { type: 'open', url: url + '#/import/' + data } }, '*');
+  };
+</script>
+</body>
+</html>
