@@ -27,7 +27,7 @@ def save_submission_to_db(schema_id: str, answers: dict) -> dict:
     answers_str = json.dumps(answers, ensure_ascii=False)
     with sqlite3.connect(DB_PATH) as conn:
         conn.execute(
-            "INSERT INTO submissions (submission_id, schema_id, answers_json, created_at) VALUES (?, ?, ?, ?)"
+            "INSERT INTO submissions (submission_id, schema_id, answers_json, created_at) VALUES (?, ?, ?, ?)",
         )
     return {
         "submission_id": submission_id,
